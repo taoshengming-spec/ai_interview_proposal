@@ -1,0 +1,916 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Interview Revolution — dotD Inc.</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Noto+Sans+JP:wght@300;400;500&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+        :root {
+            --bg:       #111111;
+            --bg2:      #181818;
+            --bg3:      #1f1f1f;
+            --line:     rgba(255,255,255,0.10);
+            --line2:    rgba(255,255,255,0.06);
+            --white:    #FFFFFF;
+            --gray1:    rgba(255,255,255,0.75);
+            --gray2:    rgba(255,255,255,0.45);
+            --gray3:    rgba(255,255,255,0.20);
+            --orange:   #E8853A;
+            --orange2:  rgba(232,133,58,0.12);
+        }
+
+        html { scroll-behavior: smooth; }
+
+        body {
+            font-family: 'Inter', 'Noto Sans JP', sans-serif;
+            background: var(--bg);
+            color: var(--white);
+            overflow-x: hidden;
+            font-weight: 300;
+            letter-spacing: 0.02em;
+        }
+
+        /* ── GRAIN OVERLAY ── */
+        body::after {
+            content: '';
+            position: fixed; inset: 0; z-index: 9000; pointer-events: none;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+            opacity: 0.35;
+        }
+
+        /* ── NAV ── */
+        nav {
+            position: fixed; top: 0; width: 100%; z-index: 800;
+            background: rgba(17,17,17,0.96);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--line);
+            padding: 0 48px;
+            height: 64px;
+            display: flex; align-items: center; justify-content: space-between;
+        }
+        .logo {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 22px; letter-spacing: 3px;
+            color: var(--white);
+        }
+        .logo em { color: var(--orange); font-style: normal; }
+        .nav-right { display: flex; align-items: center; gap: 40px; }
+        .nav-links { display: flex; gap: 36px; list-style: none; }
+        .nav-links a {
+            color: var(--gray2); text-decoration: none;
+            font-size: 11px; letter-spacing: 2.5px; text-transform: uppercase;
+            cursor: pointer; transition: color 0.2s; font-weight: 400;
+        }
+        .nav-links a:hover { color: var(--white); }
+
+        /* Lang */
+        .lang-selector { position: relative; }
+        .lang-current {
+            display: flex; align-items: center; gap: 6px;
+            color: var(--gray2); cursor: pointer; font-size: 11px; letter-spacing: 2px; text-transform: uppercase;
+            padding: 6px 14px; border: 1px solid var(--line); border-radius: 2px;
+            background: transparent; transition: all 0.2s;
+        }
+        .lang-current:hover { color: var(--white); border-color: var(--gray3); }
+        .lang-dropdown {
+            position: absolute; top: calc(100% + 4px); right: 0;
+            background: var(--bg2); border: 1px solid var(--line);
+            min-width: 120px; opacity: 0; visibility: hidden;
+            transform: translateY(-4px); transition: all 0.2s; z-index: 900;
+        }
+        .lang-selector.active .lang-dropdown { opacity: 1; visibility: visible; transform: translateY(0); }
+        .lang-option {
+            display: flex; align-items: center; gap: 10px;
+            padding: 10px 14px; color: var(--gray2); cursor: pointer;
+            font-size: 11px; letter-spacing: 2px; text-transform: uppercase;
+            transition: all 0.15s; border-bottom: 1px solid var(--line2);
+        }
+        .lang-option:last-child { border-bottom: none; }
+        .lang-option:hover, .lang-option.active { color: var(--white); background: rgba(255,255,255,0.03); }
+        .lang-option.active { color: var(--orange); }
+
+        /* Lang content */
+        .lang-ja { display: block; }
+        .lang-zh { display: none; }
+        body.lang-zh .lang-ja { display: none; }
+        body.lang-zh .lang-zh { display: block; }
+
+        /* ── SECTIONS BASE ── */
+        section { padding: 120px 48px; position: relative; }
+        .inner { max-width: 1200px; margin: 0 auto; }
+        .inner-sm { max-width: 900px; margin: 0 auto; }
+
+        /* ── HERO ── */
+        .hero {
+            min-height: 100vh; padding: 0;
+            display: grid; grid-template-columns: 1fr 1fr;
+            border-bottom: 1px solid var(--line);
+        }
+        .hero-left {
+            padding: 140px 64px 80px 48px;
+            display: flex; flex-direction: column; justify-content: flex-end;
+            border-right: 1px solid var(--line);
+            position: relative; overflow: hidden;
+        }
+        .hero-left::before {
+            content: '';
+            position: absolute; top: 0; left: 0; right: 0; height: 1px;
+            background: linear-gradient(90deg, transparent, var(--orange), transparent);
+            opacity: 0.6;
+        }
+        .hero-eyebrow {
+            font-size: 10px; letter-spacing: 4px; text-transform: uppercase;
+            color: var(--orange); margin-bottom: 32px;
+            display: flex; align-items: center; gap: 12px;
+        }
+        .hero-eyebrow::before { content: ''; width: 32px; height: 1px; background: var(--orange); }
+        .hero-h1 {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: clamp(72px, 9vw, 128px);
+            line-height: 0.9; letter-spacing: 2px;
+            color: var(--white); margin-bottom: 40px;
+        }
+        .hero-h1 span { color: var(--orange); }
+        .hero-desc {
+            font-size: 14px; color: var(--gray2); line-height: 1.9;
+            max-width: 420px; margin-bottom: 48px;
+        }
+        .hero-cta {
+            display: inline-flex; align-items: center; gap: 16px;
+            padding: 14px 32px; background: var(--orange);
+            color: #111; font-size: 11px; letter-spacing: 3px; text-transform: uppercase;
+            font-weight: 600; cursor: pointer; border: none;
+            transition: all 0.2s; text-decoration: none;
+        }
+        .hero-cta:hover { background: #f09348; gap: 22px; }
+        .hero-cta .arr { font-size: 16px; }
+
+        .hero-right {
+            padding: 140px 48px 80px 64px;
+            display: flex; flex-direction: column; justify-content: flex-end;
+            position: relative;
+        }
+        .hero-num {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: clamp(160px, 20vw, 280px);
+            line-height: 1; letter-spacing: -5px;
+            color: rgba(255,255,255,0.04);
+            position: absolute; bottom: -20px; right: -10px;
+            pointer-events: none; user-select: none;
+        }
+        .hero-stats { display: flex; flex-direction: column; gap: 0; }
+        .hero-stat {
+            padding: 28px 0; border-bottom: 1px solid var(--line);
+            display: flex; align-items: baseline; gap: 16px;
+        }
+        .hero-stat:first-child { border-top: 1px solid var(--line); }
+        .hero-stat-num {
+            font-family: 'Bebas Neue', sans-serif; font-size: 48px;
+            color: var(--orange); letter-spacing: 1px; line-height: 1;
+        }
+        .hero-stat-label { font-size: 12px; color: var(--gray2); letter-spacing: 1px; }
+
+        /* ── SECTION LABELS ── */
+        .sec-label {
+            font-size: 10px; letter-spacing: 4px; text-transform: uppercase;
+            color: var(--orange); margin-bottom: 20px;
+            display: flex; align-items: center; gap: 12px;
+        }
+        .sec-label::before { content: ''; width: 24px; height: 1px; background: var(--orange); flex-shrink: 0; }
+        .sec-title {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: clamp(40px, 6vw, 72px); letter-spacing: 1px;
+            line-height: 1; color: var(--white); margin-bottom: 16px;
+        }
+        .sec-desc { font-size: 14px; color: var(--gray2); line-height: 1.9; margin-bottom: 64px; }
+
+        /* ── PROBLEM ── */
+        #problem { background: var(--bg); border-bottom: 1px solid var(--line); }
+        .problem-grid {
+            display: grid; grid-template-columns: repeat(3, 1fr);
+            border: 1px solid var(--line); margin-top: 56px;
+        }
+        .problem-card {
+            padding: 48px 40px; border-right: 1px solid var(--line);
+            transition: background 0.3s;
+            opacity: 0; transform: translateY(16px; transition: opacity 0.6s, transform 0.6s;
+        }
+        .problem-card:last-child { border-right: none; }
+        .problem-card.visible { opacity: 1; transform: translateY(0); }
+        .problem-card:hover { background: rgba(255,255,255,0.02); }
+        .prob-num {
+            font-family: 'Bebas Neue', sans-serif; font-size: 72px;
+            color: rgba(255,255,255,0.06); line-height: 1; margin-bottom: 24px;
+        }
+        .prob-tag {
+            font-size: 10px; letter-spacing: 3px; text-transform: uppercase;
+            color: var(--orange); margin-bottom: 16px; display: block;
+        }
+        .problem-card h3 { font-size: 18px; font-weight: 400; margin-bottom: 16px; letter-spacing: 0.5px; }
+        .problem-card p { font-size: 13px; color: var(--gray2); line-height: 1.9; }
+        .prob-line { width: 32px; height: 1px; background: var(--orange); margin-bottom: 24px; }
+
+        /* ── SOLUTION ── */
+        #solution { background: var(--bg2); border-bottom: 1px solid var(--line); }
+        .solution-tabs {
+            display: flex; border-bottom: 1px solid var(--line);
+            margin-bottom: 56px; gap: 0;
+        }
+        .step-tab {
+            padding: 16px 32px; background: transparent; border: none;
+            color: var(--gray2); font-size: 11px; letter-spacing: 3px;
+            text-transform: uppercase; cursor: pointer; font-family: 'Inter', sans-serif;
+            transition: all 0.2s; border-bottom: 2px solid transparent;
+            position: relative; bottom: -1px;
+        }
+        .step-tab:hover { color: var(--white); }
+        .step-tab.active { color: var(--orange); border-bottom-color: var(--orange); }
+
+        .step-panel { display: none; }
+        .step-panel.active { display: grid; grid-template-columns: 1fr 1fr; gap: 80px; align-items: start; }
+
+        .step-visual {
+            position: sticky; top: 88px;
+            border: 1px solid var(--line); padding: 56px 48px;
+            background: var(--bg3); text-align: center; min-height: 400px;
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            position: relative; overflow: hidden;
+        }
+        .step-visual::before {
+            content: ''; position: absolute; top: 0; left: 0; right: 0; height: 1px;
+            background: linear-gradient(90deg, transparent 0%, var(--orange) 50%, transparent 100%);
+        }
+        .step-icon { font-size: 56px; margin-bottom: 24px; }
+        .step-visual-num {
+            font-family: 'Bebas Neue', sans-serif; font-size: 160px;
+            color: rgba(255,255,255,0.04); position: absolute;
+            bottom: -20px; right: -10px; line-height: 1; pointer-events: none;
+        }
+        .step-visual h4 { font-size: 16px; font-weight: 400; letter-spacing: 1px; margin-bottom: 12px; }
+        .step-visual p { font-size: 13px; color: var(--gray2); line-height: 1.8; }
+
+        .step-info { padding-top: 4px; }
+        .step-badge {
+            font-size: 10px; letter-spacing: 4px; text-transform: uppercase;
+            color: var(--orange); display: flex; align-items: center; gap: 10px; margin-bottom: 20px;
+        }
+        .step-badge::before { content: ''; width: 20px; height: 1px; background: var(--orange); }
+        .step-info h3 {
+            font-family: 'Bebas Neue', sans-serif; font-size: clamp(32px, 4vw, 48px);
+            letter-spacing: 1px; line-height: 1; margin-bottom: 20px;
+        }
+        .step-info > p { font-size: 14px; color: var(--gray2); line-height: 1.9; margin-bottom: 32px; }
+        .step-features { list-style: none; border-top: 1px solid var(--line); margin-bottom: 40px; }
+        .step-features li {
+            padding: 16px 0; border-bottom: 1px solid var(--line2);
+            font-size: 13px; color: var(--gray1); display: flex; align-items: flex-start; gap: 14px;
+            line-height: 1.7;
+        }
+        .step-features li::before { content: '—'; color: var(--orange); flex-shrink: 0; }
+        .detail-btn {
+            display: inline-flex; align-items: center; gap: 14px;
+            padding: 12px 28px; border: 1px solid var(--line);
+            background: transparent; color: var(--gray1);
+            font-size: 11px; letter-spacing: 3px; text-transform: uppercase;
+            cursor: pointer; font-family: 'Inter', sans-serif;
+            transition: all 0.2s;
+        }
+        .detail-btn:hover { border-color: var(--orange); color: var(--orange); gap: 20px; }
+        .detail-btn .arr { font-size: 14px; }
+
+        /* ── IMPACT ── */
+        #impact { background: var(--bg); border-bottom: 1px solid var(--line); }
+        .impact-grid {
+            display: grid; grid-template-columns: repeat(4,1fr);
+            border: 1px solid var(--line); margin-top: 56px;
+        }
+        .impact-card {
+            padding: 48px 32px; border-right: 1px solid var(--line);
+            transition: background 0.3s;
+            opacity: 0; transform: translateY(14px);
+            transition: opacity 0.6s, transform 0.6s, background 0.3s;
+        }
+        .impact-card:last-child { border-right: none; }
+        .impact-card.visible { opacity: 1; transform: translateY(0); }
+        .impact-card:hover { background: rgba(255,255,255,0.02); }
+        .impact-num {
+            font-family: 'Bebas Neue', sans-serif; font-size: 64px;
+            color: var(--orange); letter-spacing: -1px; line-height: 1;
+            margin-bottom: 12px;
+        }
+        .impact-label { font-size: 12px; color: var(--gray2); line-height: 1.7; letter-spacing: 0.5px; }
+        .impact-bar { height: 1px; background: var(--line); margin-top: 28px; overflow: hidden; }
+        .impact-bar-fill { height: 100%; background: var(--orange); width: 0; transition: width 1.4s ease 0.3s; }
+        .impact-card.visible .impact-bar-fill { width: var(--pct); }
+
+        /* ── FUTURE ── */
+        #future { background: var(--bg2); border-bottom: 1px solid var(--line); }
+        .future-grid { display: grid; grid-template-columns: 1fr 2fr; gap: 80px; align-items: start; }
+        .future-left { position: sticky; top: 88px; }
+        .future-right p {
+            font-size: 15px; color: var(--gray2); line-height: 2;
+            margin-bottom: 24px; border-bottom: 1px solid var(--line2); padding-bottom: 24px;
+        }
+        .future-right p:last-of-type { border-bottom: none; }
+        .future-box {
+            border: 1px solid var(--line); padding: 40px; margin-top: 40px;
+            position: relative;
+        }
+        .future-box::before {
+            content: '2030s'; font-family: 'Bebas Neue', sans-serif;
+            font-size: 72px; color: rgba(255,255,255,0.04);
+            position: absolute; top: 8px; right: 20px; line-height: 1; pointer-events: none;
+        }
+        .future-box h4 { font-size: 11px; letter-spacing: 3px; text-transform: uppercase; color: var(--orange); margin-bottom: 20px; }
+        .future-box p { font-size: 13px; color: var(--gray2); line-height: 2; margin: 0; border: none; padding: 0; }
+        .future-note { font-size: 11px; color: var(--gray3); margin-top: 28px; letter-spacing: 0.5px; }
+
+        /* ── FOOTER ── */
+        footer {
+            background: var(--bg); border-top: 1px solid var(--line);
+            padding: 48px;
+            display: flex; justify-content: space-between; align-items: center;
+        }
+        .foot-logo { font-family: 'Bebas Neue', sans-serif; font-size: 20px; letter-spacing: 3px; }
+        .foot-logo em { color: var(--orange); font-style: normal; }
+        footer p { font-size: 11px; color: var(--gray3); letter-spacing: 1px; }
+
+        /* ── MODAL ── */
+        .modal-overlay {
+            position: fixed; inset: 0; z-index: 8000;
+            background: rgba(10,10,10,0.92); backdrop-filter: blur(16px);
+            display: flex; align-items: center; justify-content: center; padding: 24px;
+            opacity: 0; visibility: hidden; transition: all 0.3s;
+        }
+        .modal-overlay.open { opacity: 1; visibility: visible; }
+        .modal {
+            background: var(--bg2); border: 1px solid var(--line);
+            width: 100%; max-width: 800px; max-height: 90vh; overflow-y: auto;
+            transform: translateY(16px); transition: transform 0.3s;
+            position: relative;
+        }
+        .modal-overlay.open .modal { transform: translateY(0); }
+        .modal-header {
+            padding: 36px 40px 28px;
+            border-bottom: 1px solid var(--line);
+            position: sticky; top: 0; background: var(--bg2); z-index: 10;
+        }
+        .modal-header::before {
+            content: ''; position: absolute; top: 0; left: 0; right: 0; height: 1px;
+            background: linear-gradient(90deg, var(--orange), transparent);
+        }
+        .modal-badge { font-size: 10px; letter-spacing: 4px; text-transform: uppercase; color: var(--orange); margin-bottom: 10px; display: flex; align-items: center; gap: 10px; }
+        .modal-badge::before { content: ''; width: 20px; height: 1px; background: var(--orange); }
+        .modal-title { font-family: 'Bebas Neue', sans-serif; font-size: 32px; letter-spacing: 1px; }
+        .modal-close {
+            position: absolute; top: 28px; right: 32px;
+            width: 32px; height: 32px; background: transparent;
+            border: 1px solid var(--line); color: var(--gray2);
+            font-size: 14px; cursor: pointer; display: flex; align-items: center; justify-content: center;
+            transition: all 0.2s;
+        }
+        .modal-close:hover { border-color: var(--orange); color: var(--orange); }
+        .modal-body { padding: 36px 40px 48px; }
+
+        .modal-sec { margin-bottom: 40px; }
+        .modal-sec:last-child { margin-bottom: 0; }
+        .modal-sec-title {
+            font-size: 10px; letter-spacing: 4px; text-transform: uppercase;
+            color: var(--gray3); padding-bottom: 12px; margin-bottom: 20px;
+            border-bottom: 1px solid var(--line);
+        }
+        .modal-overview { font-size: 14px; color: var(--gray2); line-height: 1.95; }
+
+        .modal-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 1px; background: var(--line); border: 1px solid var(--line); margin-top: 4px; }
+        .modal-card { background: var(--bg2); padding: 28px 24px; transition: background 0.2s; }
+        .modal-card:hover { background: var(--bg3); }
+        .modal-card-icon { font-size: 22px; margin-bottom: 12px; }
+        .modal-card h5 { font-size: 13px; font-weight: 500; margin-bottom: 8px; letter-spacing: 0.3px; }
+        .modal-card p { font-size: 12px; color: var(--gray2); line-height: 1.8; }
+
+        .modal-flow { display: flex; flex-direction: column; }
+        .modal-flow-item { display: flex; gap: 20px; }
+        .modal-flow-line { display: flex; flex-direction: column; align-items: center; }
+        .modal-flow-dot {
+            width: 28px; height: 28px; border: 1px solid var(--orange);
+            display: flex; align-items: center; justify-content: center;
+            font-size: 11px; font-weight: 600; color: var(--orange); flex-shrink: 0;
+        }
+        .modal-flow-connector { width: 1px; flex: 1; min-height: 20px; background: var(--line); margin: 4px 0; }
+        .modal-flow-content { padding: 2px 0 28px; }
+        .modal-flow-item:last-child .modal-flow-content { padding-bottom: 0; }
+        .modal-flow-content h5 { font-size: 13px; font-weight: 500; margin-bottom: 6px; letter-spacing: 0.3px; }
+        .modal-flow-content p { font-size: 12px; color: var(--gray2); line-height: 1.8; }
+
+        .modal-metrics { display: grid; grid-template-columns: repeat(3,1fr); gap: 1px; background: var(--line); border: 1px solid var(--line); }
+        .modal-metric { background: var(--bg2); padding: 24px 20px; text-align: center; }
+        .modal-metric-num { font-family: 'Bebas Neue', sans-serif; font-size: 36px; color: var(--orange); letter-spacing: 1px; }
+        .modal-metric-label { font-size: 11px; color: var(--gray2); margin-top: 4px; line-height: 1.5; letter-spacing: 0.3px; }
+
+        .modal-risks { list-style: none; display: flex; flex-direction: column; }
+        .modal-risks li {
+            display: flex; gap: 16px; align-items: flex-start;
+            padding: 14px 0; border-bottom: 1px solid var(--line2);
+            font-size: 13px; color: var(--gray2); line-height: 1.8;
+        }
+        .modal-risks li:last-child { border-bottom: none; }
+        .modal-risks li::before { content: '!'; color: var(--orange); font-weight: 700; flex-shrink: 0; width: 16px; }
+
+        .modal-timeline { display: grid; grid-template-columns: repeat(3,1fr); gap: 1px; background: var(--line); border: 1px solid var(--line); }
+        .modal-tl-item { background: var(--bg2); padding: 24px 20px; }
+        .modal-tl-phase { font-size: 10px; color: var(--orange); letter-spacing: 3px; text-transform: uppercase; margin-bottom: 8px; }
+        .modal-tl-title { font-size: 14px; font-weight: 500; margin-bottom: 6px; }
+        .modal-tl-desc { font-size: 12px; color: var(--gray2); line-height: 1.7; }
+
+        /* Anim */
+        @keyframes fadeUp { from { opacity:0; transform:translateY(20px); } to { opacity:1; transform:translateY(0); } }
+        .hero-left > * { animation: fadeUp 0.9s ease both; }
+        .hero-eyebrow { animation-delay: 0.1s; }
+        .hero-h1 { animation-delay: 0.2s; }
+        .hero-desc { animation-delay: 0.35s; }
+        .hero-cta { animation-delay: 0.5s; }
+        .hero-stats { animation: fadeUp 0.9s ease 0.3s both; }
+
+        /* ── RESPONSIVE ── */
+        @media (max-width: 1024px) {
+            .hero { grid-template-columns: 1fr; min-height: auto; }
+            .hero-left { padding: 120px 40px 60px; border-right: none; border-bottom: 1px solid var(--line); }
+            .hero-right { padding: 60px 40px 80px; }
+            .future-grid { grid-template-columns: 1fr; gap: 40px; }
+            .future-left { position: static; }
+            .impact-grid { grid-template-columns: repeat(2,1fr); }
+            .impact-card:nth-child(2) { border-right: none; }
+            .impact-card:nth-child(3) { border-top: 1px solid var(--line); }
+            .impact-card:last-child { border-right: none; border-top: 1px solid var(--line); }
+        }
+        @media (max-width: 768px) {
+            nav { padding: 0 24px; }
+            .nav-links { gap: 20px; }
+            .nav-links a { font-size: 10px; letter-spacing: 1.5px; }
+            section { padding: 80px 24px; }
+            .hero-left { padding: 100px 24px 60px; }
+            .hero-right { padding: 48px 24px; }
+            .problem-grid { grid-template-columns: 1fr; }
+            .problem-card { border-right: none; border-bottom: 1px solid var(--line); }
+            .problem-card:last-child { border-bottom: none; }
+            .step-panel.active { grid-template-columns: 1fr; }
+            .impact-grid { grid-template-columns: 1fr 1fr; }
+            .modal-cards { grid-template-columns: 1fr; }
+            .modal-metrics { grid-template-columns: 1fr 1fr; }
+            .modal-metrics .modal-metric:last-child { grid-column: 1/-1; }
+            .modal-timeline { grid-template-columns: 1fr; }
+            .modal-body { padding: 24px; }
+            .modal-header { padding: 24px; }
+            footer { flex-direction: column; gap: 16px; text-align: center; }
+        }
+        @media (max-width: 480px) {
+            .hero-h1 { font-size: 64px; }
+            .impact-grid { grid-template-columns: 1fr; }
+            .impact-card { border-right: none; border-bottom: 1px solid var(--line); }
+        }
+    </style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+    <div class="logo">AI<em>Interview</em></div>
+    <div class="nav-right">
+        <ul class="nav-links">
+            <li><a onclick="goTo('problem')"><span class="lang-ja">課題</span><span class="lang-zh">课题</span></a></li>
+            <li><a onclick="goTo('solution')"><span class="lang-ja">解決策</span><span class="lang-zh">解决方案</span></a></li>
+            <li><a onclick="goTo('impact')"><span class="lang-ja">効果</span><span class="lang-zh">效果</span></a></li>
+            <li><a onclick="goTo('future')"><span class="lang-ja">未来</span><span class="lang-zh">未来</span></a></li>
+        </ul>
+        <div class="lang-selector" id="langSel">
+            <div class="lang-current" onclick="toggleLang()">
+                <span id="langLabel">日本語</span> ▾
+            </div>
+            <div class="lang-dropdown">
+                <div class="lang-option active" onclick="setLang('ja','日本語',this)">🇯🇵 &nbsp;日本語</div>
+                <div class="lang-option" onclick="setLang('zh','中文',this)">🇨🇳 &nbsp;中文</div>
+            </div>
+        </div>
+    </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero" id="top">
+    <div class="hero-left">
+        <div class="hero-eyebrow">
+            <span class="lang-ja">dotD Inc. — 提案書 2026</span>
+            <span class="lang-zh">dotD Inc. — 提案书 2026</span>
+        </div>
+        <h1 class="hero-h1">
+            <span class="lang-ja">AI<span>が</span><br>変える<br><span>採用</span></span>
+            <span class="lang-zh">AI<span>改变</span><br><span>招聘</span><br>未来</span>
+        </h1>
+        <p class="hero-desc">
+            <span class="lang-ja">バイアスゼロ・工数60%削減・データドリブン。人とAIが共創する、次世代の採用プロセスを提案します。</span>
+            <span class="lang-zh">零偏见・减少60%工时・数据驱动。提案人与AI共创的下一代招聘流程。</span>
+        </p>
+        <button class="hero-cta" onclick="goTo('problem')">
+            <span class="lang-ja">提案を見る</span>
+            <span class="lang-zh">查看方案</span>
+            <span class="arr">→</span>
+        </button>
+    </div>
+    <div class="hero-right">
+        <div class="hero-stats">
+            <div class="hero-stat">
+                <div class="hero-stat-num">60%</div>
+                <div class="hero-stat-label"><span class="lang-ja">採用リードタイム短縮</span><span class="lang-zh">缩短招聘周期</span></div>
+            </div>
+            <div class="hero-stat">
+                <div class="hero-stat-num">85%</div>
+                <div class="hero-stat-label"><span class="lang-ja">ミスマッチ採用削減</span><span class="lang-zh">降低招聘错配率</span></div>
+            </div>
+            <div class="hero-stat">
+                <div class="hero-stat-num">40%</div>
+                <div class="hero-stat-label"><span class="lang-ja">面接工数削減</span><span class="lang-zh">减少面试工时</span></div>
+            </div>
+        </div>
+        <div class="hero-num">AI</div>
+    </div>
+</section>
+
+<!-- PROBLEM -->
+<section id="problem">
+    <div class="inner">
+        <div class="sec-label"><span class="lang-ja">現状の課題</span><span class="lang-zh">现状问题</span></div>
+        <h2 class="sec-title"><span class="lang-ja">採用が抱える<br>3つの課題</span><span class="lang-zh">招聘面临的<br>三大挑战</span></h2>
+        <p class="sec-desc"><span class="lang-ja">人間だけの面接には、構造的な限界がある</span><span class="lang-zh">仅靠人工面试，已存在结构性局限</span></p>
+        <div class="problem-grid">
+            <div class="problem-card">
+                <div class="prob-num">01</div>
+                <div class="prob-line"></div>
+                <span class="prob-tag"><span class="lang-ja">主観・属人化</span><span class="lang-zh">主观 / 个人依赖</span></span>
+                <h3><span class="lang-ja">バイアスの問題</span><span class="lang-zh">偏见问题</span></h3>
+                <p><span class="lang-ja">面接官の主観や無意識の偏見により、優秀な人材を見逃す可能性がある。評価基準が面接官ごとに異なる。</span><span class="lang-zh">面试官的主观判断和无意识偏见可能导致错失优秀人才。不同面试官评价标准各不相同。</span></p>
+            </div>
+            <div class="problem-card">
+                <div class="prob-num">02</div>
+                <div class="prob-line"></div>
+                <span class="prob-tag"><span class="lang-ja">非効率・時間ロス</span><span class="lang-zh">低效 / 时间浪费</span></span>
+                <h3><span class="lang-ja">工数の問題</span><span class="lang-zh">工时问题</span></h3>
+                <p><span class="lang-ja">1人の候補者に複数回の面接を実施。面接官のスケジュール調整に時間がかかり、採用リードタイムが長期化。</span><span class="lang-zh">每位候选人需要多轮面试。面试官日程协调耗时，导致招聘周期过长。</span></p>
+            </div>
+            <div class="problem-card">
+                <div class="prob-num">03</div>
+                <div class="prob-line"></div>
+                <span class="prob-tag"><span class="lang-ja">データ損失・改善なし</span><span class="lang-zh">数据流失 / 无法改进</span></span>
+                <h3><span class="lang-ja">データ活用の問題</span><span class="lang-zh">数据利用问题</span></h3>
+                <p><span class="lang-ja">過去の面接データが属人化し、組織知として蓄積されない。採用基準の改善サイクルが回らない。</span><span class="lang-zh">过往面试数据依赖个人，无法形成组织知识积累。招聘标准无法持续优化。</span></p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- SOLUTION -->
+<section id="solution">
+    <div class="inner">
+        <div class="sec-label"><span class="lang-ja">解決策</span><span class="lang-zh">解决方案</span></div>
+        <h2 class="sec-title"><span class="lang-ja">AIによる<br>次世代面接システム</span><span class="lang-zh">AI驱动的<br>下一代面试系统</span></h2>
+        <p class="sec-desc"><span class="lang-ja">3ステップで実現する、公平で効率的な採用</span><span class="lang-zh">三步实现公平高效的招聘</span></p>
+
+        <div class="solution-tabs">
+            <button class="step-tab active" onclick="showStep(1,this)">STEP 01</button>
+            <button class="step-tab" onclick="showStep(2,this)">STEP 02</button>
+            <button class="step-tab" onclick="showStep(3,this)">STEP 03</button>
+        </div>
+
+        <!-- STEP 1 -->
+        <div class="step-panel active" id="step1">
+            <div class="step-visual">
+                <div class="step-icon">🤖</div>
+                <h4><span class="lang-ja">AI事前スクリーニング</span><span class="lang-zh">AI预筛选</span></h4>
+                <p><span class="lang-ja">候補者のスキル・経験を<br>AIが客観的に評価</span><span class="lang-zh">AI客观评估候选人的<br>技能与经验</span></p>
+                <div class="step-visual-num">1</div>
+            </div>
+            <div class="step-info">
+                <div class="step-badge">STEP 01</div>
+                <h3><span class="lang-ja">AIによる<br>候補者分析</span><span class="lang-zh">AI候选人<br>分析</span></h3>
+                <p><span class="lang-ja">履歴書・職務経歴書をAIが解析し、スキルマッチ度を自動算出。過去の成功事例データベースと照合し、客観的なスコアリングを実施。</span><span class="lang-zh">AI解析简历和工作经历，自动计算技能匹配度。与过往成功案例数据库对比，实施客观评分。</span></p>
+                <ul class="step-features">
+                    <li><span class="lang-ja">自然言語処理で経験の深さを定量化</span><span class="lang-zh">通过自然语言处理量化经验深度</span></li>
+                    <li><span class="lang-ja">過去データとの照合で成功確率を予測</span><span class="lang-zh">与历史数据对比预测成功概率</span></li>
+                    <li><span class="lang-ja">バイアスのない公平な一次選考</span><span class="lang-zh">无偏见的公平初选</span></li>
+                </ul>
+                <button class="detail-btn" onclick="openModal(1)">
+                    <span class="lang-ja">詳細を見る</span><span class="lang-zh">查看详情</span>
+                    <span class="arr">→</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- STEP 2 -->
+        <div class="step-panel" id="step2">
+            <div class="step-visual">
+                <div class="step-icon">💬</div>
+                <h4><span class="lang-ja">AI面接アシスタント</span><span class="lang-zh">AI面试助手</span></h4>
+                <p><span class="lang-ja">最適な質問を生成し<br>面接官をサポート</span><span class="lang-zh">生成最优问题<br>辅助面试官</span></p>
+                <div class="step-visual-num">2</div>
+            </div>
+            <div class="step-info">
+                <div class="step-badge">STEP 02</div>
+                <h3><span class="lang-ja">人間 × AI<br>ハイブリッド面接</span><span class="lang-zh">人类 × AI<br>混合面试</span></h3>
+                <p><span class="lang-ja">AIが候補者の特性に応じた推奨質問を生成。面接中にリアルタイムで回答を分析し、深掘りポイントを提案。</span><span class="lang-zh">AI根据候选人特点生成推荐问题。面试过程中实时分析回答，提出深入探讨要点。</span></p>
+                <ul class="step-features">
+                    <li><span class="lang-ja">候補者の弱点・強みに応じた質問生成</span><span class="lang-zh">根据候选人优缺点生成针对性问题</span></li>
+                    <li><span class="lang-ja">回答の一貫性・具体性をリアルタイム分析</span><span class="lang-zh">实时分析回答的一致性和具体性</span></li>
+                    <li><span class="lang-ja">面接官の評価を補助する客観データ提供</span><span class="lang-zh">提供客观数据辅助面试官评价</span></li>
+                </ul>
+                <button class="detail-btn" onclick="openModal(2)">
+                    <span class="lang-ja">詳細を見る</span><span class="lang-zh">查看详情</span>
+                    <span class="arr">→</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- STEP 3 -->
+        <div class="step-panel" id="step3">
+            <div class="step-visual">
+                <div class="step-icon">📈</div>
+                <h4><span class="lang-ja">統合評価システム</span><span class="lang-zh">综合评价系统</span></h4>
+                <p><span class="lang-ja">全面接官の評価を<br>AIが集約・分析</span><span class="lang-zh">AI汇总并分析<br>所有面试官的评价</span></p>
+                <div class="step-visual-num">3</div>
+            </div>
+            <div class="step-info">
+                <div class="step-badge">STEP 03</div>
+                <h3><span class="lang-ja">チーム評価の<br>可視化</span><span class="lang-zh">团队评价<br>可视化</span></h3>
+                <p><span class="lang-ja">複数面接官の評価を統合し、総合スコアを算出。評価のばらつきを検出し、最終判断をサポート。</span><span class="lang-zh">整合多位面试官的评价，计算综合得分。检测评价偏差，支持最终决策。</span></p>
+                <ul class="step-features">
+                    <li><span class="lang-ja">面接官間の評価差を可視化</span><span class="lang-zh">可视化面试官间的评价差异</span></li>
+                    <li><span class="lang-ja">過去の採用データから成功パターン学習</span><span class="lang-zh">从历史招聘数据学习成功模式</span></li>
+                    <li><span class="lang-ja">データドリブンな採用判断を支援</span><span class="lang-zh">支持数据驱动的招聘决策</span></li>
+                </ul>
+                <button class="detail-btn" onclick="openModal(3)">
+                    <span class="lang-ja">詳細を見る</span><span class="lang-zh">查看详情</span>
+                    <span class="arr">→</span>
+                </button>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- IMPACT -->
+<section id="impact">
+    <div class="inner">
+        <div class="sec-label"><span class="lang-ja">期待効果</span><span class="lang-zh">预期效果</span></div>
+        <h2 class="sec-title"><span class="lang-ja">定量的な<br>改善インパクト</span><span class="lang-zh">量化<br>改善成果</span></h2>
+        <p class="sec-desc"><span class="lang-ja">導入によって期待される数値改善</span><span class="lang-zh">导入后预期的量化提升</span></p>
+        <div class="impact-grid">
+            <div class="impact-card" style="--pct:60%">
+                <div class="impact-num">60%</div>
+                <div class="impact-label"><span class="lang-ja">採用リードタイム短縮</span><span class="lang-zh">缩短招聘周期</span></div>
+                <div class="impact-bar"><div class="impact-bar-fill"></div></div>
+            </div>
+            <div class="impact-card" style="--pct:40%">
+                <div class="impact-num">40%</div>
+                <div class="impact-label"><span class="lang-ja">面接工数削減</span><span class="lang-zh">减少面试工时</span></div>
+                <div class="impact-bar"><div class="impact-bar-fill"></div></div>
+            </div>
+            <div class="impact-card" style="--pct:85%">
+                <div class="impact-num">85%</div>
+                <div class="impact-label"><span class="lang-ja">採用ミスマッチ削減</span><span class="lang-zh">降低招聘错配率</span></div>
+                <div class="impact-bar"><div class="impact-bar-fill"></div></div>
+            </div>
+            <div class="impact-card" style="--pct:100%">
+                <div class="impact-num">100%</div>
+                <div class="impact-label"><span class="lang-ja">評価の透明性向上</span><span class="lang-zh">提升评价透明度</span></div>
+                <div class="impact-bar"><div class="impact-bar-fill"></div></div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- FUTURE -->
+<section id="future">
+    <div class="inner">
+        <div class="future-grid">
+            <div class="future-left">
+                <div class="sec-label"><span class="lang-ja">未来ビジョン</span><span class="lang-zh">未来展望</span></div>
+                <h2 class="sec-title"><span class="lang-ja">AIと人類の<br>共創社会へ</span><span class="lang-zh">迈向AI与<br>人类共创</span></h2>
+            </div>
+            <div class="future-right">
+                <p><span class="lang-ja">現在のAI面接支援は、あくまで「人間の意思決定を補助する」段階です。</span><span class="lang-zh">当前的AI面试辅助系统仅处于"辅助人类决策"的阶段。</span></p>
+                <p><span class="lang-ja">しかし技術の進化により、将来的にはより大胆な可能性が見えてきます。</span><span class="lang-zh">但随着技术的演进，未来将会出现更大胆的可能性。</span></p>
+                <div class="future-box">
+                    <h4><span class="lang-ja">2030年代の可能性</span><span class="lang-zh">2030年代的可能性</span></h4>
+                    <p><span class="lang-ja">個人の適性・能力・価値観を、出生から社会人までのあらゆるデータから分析。AIが最適なキャリアパスを提案し、個人と社会の最適なマッチングを実現。従来の「会社」という枠組みを超え、プロジェクトベースで柔軟に協働する新しい働き方へ。</span><span class="lang-zh">基于从出生到成为社会人的全部数据，分析个人的适性、能力和价值观。AI提出最优职业路径，实现个人与社会的最佳匹配。超越传统"公司"框架，转向基于项目灵活协作的新型工作方式。</span></p>
+                </div>
+                <p class="future-note"><span class="lang-ja">※これは将来的な可能性の提示であり、現段階での実装対象ではありません</span><span class="lang-zh">※这是对未来可能性的展望，并非现阶段的实施目标</span></p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+    <div class="foot-logo">AI<em>Interview</em></div>
+    <p><span class="lang-ja">提案者：陶 聖明 &nbsp;／&nbsp; © 2026 Proposal for dotD Inc.</span><span class="lang-zh">提案人：陶圣明 &nbsp;／&nbsp; © 2026 Proposal for dotD Inc.</span></p>
+</footer>
+
+<!-- ===== MODALS ===== -->
+
+<!-- Modal 1 -->
+<div class="modal-overlay" id="modal1" onclick="outsideClose(event,1)">
+    <div class="modal">
+        <div class="modal-header">
+            <div class="modal-badge">STEP 01</div>
+            <h2 class="modal-title"><span class="lang-ja">AIによる候補者分析</span><span class="lang-zh">AI候选人分析</span></h2>
+            <button class="modal-close" onclick="closeModal(1)">✕</button>
+        </div>
+        <div class="modal-body">
+            <div class="modal-sec">
+                <div class="modal-sec-title"><span class="lang-ja">概要</span><span class="lang-zh">概述</span></div>
+                <p class="modal-overview"><span class="lang-ja">AIが履歴書・職務経歴書を自然言語処理で解析し、スキルマッチ度・成功確率・カルチャーフィットを多角的にスコアリング。人的バイアスを排除した客観的な一次選考を実現します。</span><span class="lang-zh">AI通过自然语言处理解析简历和工作经历，从技能匹配度、成功概率、文化契合度等多角度进行评分。实现排除人为偏见的客观初选。</span></p>
+            </div>
+            <div class="modal-sec">
+                <div class="modal-sec-title"><span class="lang-ja">主要機能</span><span class="lang-zh">主要功能</span></div>
+                <div class="modal-cards">
+                    <div class="modal-card"><div class="modal-card-icon">🧠</div><h5><span class="lang-ja">NLPスキル抽出</span><span class="lang-zh">NLP技能提取</span></h5><p><span class="lang-ja">自然言語処理で経験・スキルを自動タグ付け。技術スタック・マネジメント経験・成果指標を定量化。</span><span class="lang-zh">NLP自动提取技能标签，量化技术栈、管理经验和业绩指标。</span></p></div>
+                    <div class="modal-card"><div class="modal-card-icon">📊</div><h5><span class="lang-ja">多次元スコアリング</span><span class="lang-zh">多维度评分</span></h5><p><span class="lang-ja">スキルマッチ・ポテンシャル・カルチャーフィット・離職リスクの4軸で候補者を評価。</span><span class="lang-zh">从技能匹配、潜力、文化契合、离职风险四个维度综合评估候选人。</span></p></div>
+                    <div class="modal-card"><div class="modal-card-icon">🔍</div><h5><span class="lang-ja">成功パターン照合</span><span class="lang-zh">成功模式比对</span></h5><p><span class="lang-ja">過去の採用成功・失敗データと照合し、内定後の活躍予測スコアを算出。</span><span class="lang-zh">与历史成功和失败招聘数据比对，预测录用后表现得分。</span></p></div>
+                    <div class="modal-card"><div class="modal-card-icon">⚖️</div><h5><span class="lang-ja">バイアス除去設計</span><span class="lang-zh">去偏见设计</span></h5><p><span class="lang-ja">性別・年齢・学歴名を評価から除外し、スキルと実績のみで判断する公平設計。</span><span class="lang-zh">排除性别、年龄、学校名等因素，仅凭技能与实绩进行公平判断。</span></p></div>
+                </div>
+            </div>
+            <div class="modal-sec">
+                <div class="modal-sec-title"><span class="lang-ja">処理フロー</span><span class="lang-zh">处理流程</span></div>
+                <div class="modal-flow">
+                    <div class="modal-flow-item"><div class="modal-flow-line"><div class="modal-flow-dot">1</div><div class="modal-flow-connector"></div></div><div class="modal-flow-content"><h5><span class="lang-ja">書類取込・解析（約30秒）</span><span class="lang-zh">文档导入与解析（约30秒）</span></h5><p><span class="lang-ja">PDF/Word取込→OCR+NLPで構造化データに変換。</span><span class="lang-zh">导入PDF/Word→通过OCR+NLP转化为结构化数据。</span></p></div></div>
+                    <div class="modal-flow-item"><div class="modal-flow-line"><div class="modal-flow-dot">2</div><div class="modal-flow-connector"></div></div><div class="modal-flow-content"><h5><span class="lang-ja">スキルマッピング</span><span class="lang-zh">技能映射</span></h5><p><span class="lang-ja">職種別スキルタクソノミーにマッピング。必須・歓迎要件へのマッチ率を自動計算。</span><span class="lang-zh">映射到职位技能分类体系，自动计算匹配率。</span></p></div></div>
+                    <div class="modal-flow-item"><div class="modal-flow-line"><div class="modal-flow-dot">3</div><div class="modal-flow-connector"></div></div><div class="modal-flow-content"><h5><span class="lang-ja">総合スコア算出</span><span class="lang-zh">综合得分计算</span></h5><p><span class="lang-ja">4軸スコアを重み付き集約。A〜Eランクで自動分類し、面接推奨リストを生成。</span><span class="lang-zh">四维得分加权汇总，自动分为A〜E级，生成面试推荐名单。</span></p></div></div>
+                    <div class="modal-flow-item"><div class="modal-flow-line"><div class="modal-flow-dot">4</div></div><div class="modal-flow-content"><h5><span class="lang-ja">レポート出力</span><span class="lang-zh">报告输出</span></h5><p><span class="lang-ja">スコアサマリー・強み弱点・推奨面接質問をダッシュボードで提示。</span><span class="lang-zh">在仪表板上展示得分摘要、优缺点及推荐面试问题。</span></p></div></div>
+                </div>
+            </div>
+            <div class="modal-sec">
+                <div class="modal-sec-title"><span class="lang-ja">期待効果</span><span class="lang-zh">预期效果</span></div>
+                <div class="modal-metrics">
+                    <div class="modal-metric"><div class="modal-metric-num">75%</div><div class="modal-metric-label"><span class="lang-ja">書類選考時間削減</span><span class="lang-zh">简历筛选时间减少</span></div></div>
+                    <div class="modal-metric"><div class="modal-metric-num">3×</div><div class="modal-metric-label"><span class="lang-ja">処理可能候補者数</span><span class="lang-zh">可处理候选人数</span></div></div>
+                    <div class="modal-metric"><div class="modal-metric-num">92%</div><div class="modal-metric-label"><span class="lang-ja">スキル抽出精度</span><span class="lang-zh">技能提取精度</span></div></div>
+                </div>
+            </div>
+            <div class="modal-sec">
+                <div class="modal-sec-title"><span class="lang-ja">リスクと対策</span><span class="lang-zh">风险与对策</span></div>
+                <ul class="modal-risks">
+                    <li><span class="lang-ja">AIスコアはあくまで補助ツール。最終判断は必ず人間が行う設計を維持する。</span><span class="lang-zh">AI评分仅作辅助工具，最终决策始终由人类做出。</span></li>
+                    <li><span class="lang-ja">学習データに偏りがある場合、定期的な精度監査・モデル更新を実施する。</span><span class="lang-zh">若训练数据存在偏差，需定期进行精度审计和模型更新。</span></li>
+                    <li><span class="lang-ja">個人情報の取り扱いに関し、GDPR・個人情報保護法に準拠した運用を徹底する。</span><span class="lang-zh">个人信息处理须严格遵守GDPR及个人信息保护法相关规定。</span></li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal 2 -->
+<div class="modal-overlay" id="modal2" onclick="outsideClose(event,2)">
+    <div class="modal">
+        <div class="modal-header">
+            <div class="modal-badge">STEP 02</div>
+            <h2 class="modal-title"><span class="lang-ja">人間 × AI ハイブリッド面接</span><span class="lang-zh">人类 × AI 混合面试</span></h2>
+            <button class="modal-close" onclick="closeModal(2)">✕</button>
+        </div>
+        <div class="modal-body">
+            <div class="modal-sec">
+                <div class="modal-sec-title"><span class="lang-ja">概要</span><span class="lang-zh">概述</span></div>
+                <p class="modal-overview"><span class="lang-ja">面接中にAIがリアルタイムで候補者の回答を分析し、面接官にフォローアップ質問・評価ポイントを提案。人間の洞察力とAIの分析力を組み合わせた、質の高い面接を実現します。</span><span class="lang-zh">面试中AI实时分析候选人回答，向面试官提供追问建议和评估要点。结合人类洞察力与AI分析能力，实现高质量面试。</span></p>
+            </div>
+            <div class="modal-sec">
+                <div class="modal-sec-title"><span class="lang-ja">AI機能詳細</span><span class="lang-zh">AI功能详情</span></div>
+                <div class="modal-cards">
+                    <div class="modal-card"><div class="modal-card-icon">❓</div><h5><span class="lang-ja">動的質問生成</span><span class="lang-zh">动态问题生成</span></h5><p><span class="lang-ja">STEP1スコアを基に弱点・未確認領域を補完する質問を事前生成。面接の流れに応じてリアルタイム更新。</span><span class="lang-zh">基于STEP1评分预先生成补充问题，并根据面试进度实时更新。</span></p></div>
+                    <div class="modal-card"><div class="modal-card-icon">🎯</div><h5><span class="lang-ja">回答品質分析</span><span class="lang-zh">回答质量分析</span></h5><p><span class="lang-ja">具体性・一貫性・論理構造をリアルタイム評価。STAR法に基づく回答完成度スコアを表示。</span><span class="lang-zh">实时评估具体性、一致性和逻辑结构，显示基于STAR法的回答完整度评分。</span></p></div>
+                    <div class="modal-card"><div class="modal-card-icon">💡</div><h5><span class="lang-ja">深掘りサジェスト</span><span class="lang-zh">深度追问建议</span></h5><p><span class="lang-ja">曖昧な回答を検知した際、フォローアップ質問を面接官の画面に即時提示。</span><span class="lang-zh">检测到模糊回答时，即时向面试官屏幕推送追问建议。</span></p></div>
+                    <div class="modal-card"><div class="modal-card-icon">📝</div><h5><span class="lang-ja">自動文字起こし</span><span class="lang-zh">自动文字记录</span></h5><p><span class="lang-ja">全文文字起こし・要約と評価シート自動生成で、記録負担をゼロに。</span><span class="lang-zh">全程自动记录摘要并生成评估表，面试官无需手动记录。</span></p></div>
+                </div>
+            </div>
+            <div class="modal-sec">
+                <div class="modal-sec-title"><span class="lang-ja">面接当日フロー</span><span class="lang-zh">面试当天流程</span></div>
+                <div class="modal-flow">
+                    <div class="modal-flow-item"><div class="modal-flow-line"><div class="modal-flow-dot">①</div><div class="modal-flow-connector"></div></div><div class="modal-flow-content"><h5><span class="lang-ja">事前ブリーフィング（5分）</span><span class="lang-zh">面前简报（5分钟）</span></h5><p><span class="lang-ja">面接官がAI生成の候補者サマリー・推奨質問リストを確認。</span><span class="lang-zh">面试官查看AI生成的候选人摘要和推荐问题清单。</span></p></div></div>
+                    <div class="modal-flow-item"><div class="modal-flow-line"><div class="modal-flow-dot">②</div><div class="modal-flow-connector"></div></div><div class="modal-flow-content"><h5><span class="lang-ja">面接実施（30〜45分）</span><span class="lang-zh">面试进行中（30〜45分钟）</span></h5><p><span class="lang-ja">AIが会話をリアルタイム解析。サジェストパネルで深掘り質問・評価アラートを提示しながら面接を支援。</span><span class="lang-zh">AI实时解析对话，在建议面板中显示追问问题和评估提示。</span></p></div></div>
+                    <div class="modal-flow-item"><div class="modal-flow-line"><div class="modal-flow-dot">③</div></div><div class="modal-flow-content"><h5><span class="lang-ja">面接後レポート（自動生成）</span><span class="lang-zh">面试后报告（自动生成）</span></h5><p><span class="lang-ja">全発言の文字起こし・要約・各軸スコアを自動生成。面接官は追記・修正のみでOK。</span><span class="lang-zh">自动生成全部发言记录、摘要和评分，面试官只需补充修改即可。</span></p></div></div>
+                </div>
+            </div>
+            <div class="modal-sec">
+                <div class="modal-sec-title"><span class="lang-ja">導入効果</span><span class="lang-zh">导入效果</span></div>
+                <div class="modal-metrics">
+                    <div class="modal-metric"><div class="modal-metric-num">50%</div><div class="modal-metric-label"><span class="lang-ja">面接後作業時間削減</span><span class="lang-zh">面试后工作时间减少</span></div></div>
+                    <div class="modal-metric"><div class="modal-metric-num">+30%</div><div class="modal-metric-label"><span class="lang-ja">質問の深掘り率向上</span><span class="lang-zh">深度追问比率提升</span></div></div>
+                    <div class="modal-metric"><div class="modal-metric-num">98%</div><div class="modal-metric-label"><span class="lang-ja">文字起こし精度</span><span class="lang-zh">语音转文字精度</span></div></div>
+                </div>
+            </div>
+            <div class="modal-sec">
+                <div class="modal-sec-title"><span class="lang-ja">重要な設計原則</span><span class="lang-zh">重要设计原则</span></div>
+                <ul class="modal-risks">
+                    <li><span class="lang-ja">AIのサジェストは「参考情報」。面接官がオーバーライドできる設計を維持し、人間主導の面接を保証。</span><span class="lang-zh">AI建议仅作参考，保持面试官可覆盖的设计，确保以人为主导。</span></li>
+                    <li><span class="lang-ja">候補者には事前にAI分析の利用を開示し、同意を取得することを必須とする。</span><span class="lang-zh">须事先向候选人说明AI分析的使用情况并获得同意。</span></li>
+                    <li><span class="lang-ja">録音・録画データは法定期間後に自動削除し、プライバシーを保護する。</span><span class="lang-zh">录音录像数据在法定期限后自动删除，保护候选人隐私。</span></li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal 3 -->
+<div class="modal-overlay" id="modal3" onclick="outsideClose(event,3)">
+    <div class="modal">
+        <div class="modal-header">
+            <div class="modal-badge">STEP 03</div>
+            <h2 class="modal-title"><span class="lang-ja">チーム評価の可視化</span><span class="lang-zh">团队评价可视化</span></h2>
+            <button class="modal-close" onclick="closeModal(3)">✕</button>
+        </div>
+        <div class="modal-body">
+            <div class="modal-sec">
+                <div class="modal-sec-title"><span class="lang-ja">概要</span><span class="lang-zh">概述</span></div>
+                <p class="modal-overview"><span class="lang-ja">複数面接官の評価をAIが集約・統計処理し、総合スコアと評価ばらつきを可視化。個人の感情に左右されないデータドリブンな採用判断を支援します。</span><span class="lang-zh">AI汇总并统计处理多位面试官的评价，可视化综合得分和评价偏差。支持不受个人情感影响的数据驱动招聘决策。</span></p>
+            </div>
+            <div class="modal-sec">
+                <div class="modal-sec-title"><span class="lang-ja">ダッシュボード機能</span><span class="lang-zh">仪表板功能</span></div>
+                <div class="modal-cards">
+                    <div class="modal-card"><div class="modal-card-icon">🕸️</div><h5><span class="lang-ja">レーダーチャート表示</span><span class="lang-zh">雷达图展示</span></h5><p><span class="lang-ja">技術力・コミュニケーション・問題解決・カルチャーフィット・リーダーシップの5軸を可視化。</span><span class="lang-zh">从5个维度可视化各面试官及综合评价。</span></p></div>
+                    <div class="modal-card"><div class="modal-card-icon">📉</div><h5><span class="lang-ja">評価ばらつき検出</span><span class="lang-zh">评价偏差检测</span></h5><p><span class="lang-ja">面接官間の評価差が大きい項目を自動検出。ばらつき原因分析と追加面接推奨を表示。</span><span class="lang-zh">自动检测评价差异较大的项目，分析原因并推荐追加面试。</span></p></div>
+                    <div class="modal-card"><div class="modal-card-icon">🏆</div><h5><span class="lang-ja">候補者比較ビュー</span><span class="lang-zh">候选人对比视图</span></h5><p><span class="lang-ja">同一ポジションの複数候補者を並列比較。強み・弱みのサマリーで意思決定を効率化。</span><span class="lang-zh">并列对比同一职位的多位候选人，通过优缺点摘要提高决策效率。</span></p></div>
+                    <div class="modal-card"><div class="modal-card-icon">📚</div><h5><span class="lang-ja">採用ナレッジ蓄積</span><span class="lang-zh">招聘知识积累</span></h5><p><span class="lang-ja">内定後の活躍データと面接評価を紐付け。成功パターンをAIが継続学習。</span><span class="lang-zh">将录用后表现数据与面试评价关联，AI持续学习成功模式。</span></p></div>
+                </div>
+            </div>
+            <div class="modal-sec">
+                <div class="modal-sec-title"><span class="lang-ja">意思決定フロー</span><span class="lang-zh">决策流程</span></div>
+                <div class="modal-flow">
+                    <div class="modal-flow-item"><div class="modal-flow-line"><div class="modal-flow-dot">A</div><div class="modal-flow-connector"></div></div><div class="modal-flow-content"><h5><span class="lang-ja">評価収集・集約</span><span class="lang-zh">评价收集与汇总</span></h5><p><span class="lang-ja">全面接官の評価シートを自動集約。加重平均・中央値・最大最小で多角的に分析。</span><span class="lang-zh">自动汇总所有评估表，从多角度分析。</span></p></div></div>
+                    <div class="modal-flow-item"><div class="modal-flow-line"><div class="modal-flow-dot">B</div><div class="modal-flow-connector"></div></div><div class="modal-flow-content"><h5><span class="lang-ja">AIレコメンデーション</span><span class="lang-zh">AI推荐意见</span></h5><p><span class="lang-ja">過去の採用成功パターンを参照し「内定推奨」「保留」「辞退推奨」を判断根拠付きで提示。</span><span class="lang-zh">参考历史成功模式，附带判断依据提示推荐结果。</span></p></div></div>
+                    <div class="modal-flow-item"><div class="modal-flow-line"><div class="modal-flow-dot">C</div><div class="modal-flow-connector"></div></div><div class="modal-flow-content"><h5><span class="lang-ja">合議・最終判断</span><span class="lang-zh">合议与最终决定</span></h5><p><span class="lang-ja">採用チームがダッシュボードを見ながら合議。AIデータをベースに人間が最終意思決定。</span><span class="lang-zh">招聘团队参照仪表板合议，以AI数据为基础由人类做出最终决策。</span></p></div></div>
+                    <div class="modal-flow-item"><div class="modal-flow-line"><div class="modal-flow-dot">D</div></div><div class="modal-flow-content"><h5><span class="lang-ja">フィードバックループ</span><span class="lang-zh">反馈循环</span></h5><p><span class="lang-ja">入社後の活躍状況を定期レビューし、採用モデルへフィードバック。組織固有の採用基準を継続進化。</span><span class="lang-zh">定期回顾入职后表现并反馈给招聘模型，持续进化组织专属招聘标准。</span></p></div></div>
+                </div>
+            </div>
+            <div class="modal-sec">
+                <div class="modal-sec-title"><span class="lang-ja">期待効果</span><span class="lang-zh">预期效果</span></div>
+                <div class="modal-metrics">
+                    <div class="modal-metric"><div class="modal-metric-num">85%</div><div class="modal-metric-label"><span class="lang-ja">ミスマッチ採用削減</span><span class="lang-zh">错配招聘减少</span></div></div>
+                    <div class="modal-metric"><div class="modal-metric-num">60%</div><div class="modal-metric-label"><span class="lang-ja">意思決定時間短縮</span><span class="lang-zh">决策时间缩短</span></div></div>
+                    <div class="modal-metric"><div class="modal-metric-num">∞</div><div class="modal-metric-label"><span class="lang-ja">組織学習の継続蓄積</span><span class="lang-zh">组织学习持续积累</span></div></div>
+                </div>
+            </div>
+            <div class="modal-sec">
+                <div class="modal-sec-title"><span class="lang-ja">導入ロードマップ</span><span class="lang-zh">实施路线图</span></div>
+                <div class="modal-timeline">
+                    <div class="modal-tl-item"><div class="modal-tl-phase">Phase 1</div><div class="modal-tl-title"><span class="lang-ja">1〜3ヶ月</span><span class="lang-zh">1〜3个月</span></div><div class="modal-tl-desc"><span class="lang-ja">パイロット導入・データ収集・モデル学習</span><span class="lang-zh">试点导入、数据收集、模型训练</span></div></div>
+                    <div class="modal-tl-item"><div class="modal-tl-phase">Phase 2</div><div class="modal-tl-title"><span class="lang-ja">4〜6ヶ月</span><span class="lang-zh">4〜6个月</span></div><div class="modal-tl-desc"><span class="lang-ja">全部署展開・評価精度検証</span><span class="lang-zh">全部门推广、评估精度验证</span></div></div>
+                    <div class="modal-tl-item"><div class="modal-tl-phase">Phase 3</div><div class="modal-tl-title"><span class="lang-ja">7ヶ月〜</span><span class="lang-zh">7个月以上</span></div><div class="modal-tl-desc"><span class="lang-ja">継続改善・採用モデル自動進化</span><span class="lang-zh">持续改善、招聘模型自动进化</span></div></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    function toggleLang() { document.getElementById('langSel').classList.toggle('active'); }
+    document.addEventListener('click', e => { if (!document.getElementById('langSel').contains(e.target)) document.getElementById('langSel').classList.remove('active'); });
+    function setLang(l, label, el) {
+        document.body.classList.toggle('lang-zh', l === 'zh');
+        document.getElementById('langLabel').textContent = label;
+        document.querySelectorAll('.lang-option').forEach(o => o.classList.remove('active'));
+        el.classList.add('active');
+        document.getElementById('langSel').classList.remove('active');
+        localStorage.setItem('lang', l);
+        localStorage.setItem('langLabel', label);
+    }
+    window.addEventListener('DOMContentLoaded', () => {
+        const l = localStorage.getItem('lang');
+        if (l === 'zh') {
+            document.body.classList.add('lang-zh');
+            document.getElementById('langLabel').textContent = localStorage.getItem('langLabel') || '中文';
+            document.querySelectorAll('.lang-option').forEach(o => o.classList.toggle('active', o.textContent.includes('中文')));
+        }
+    });
+
+    function goTo(id) { document.getElementById(id).scrollIntoView({ behavior: 'smooth' }); }
+
+    function showStep(n, btn) {
+        document.querySelectorAll('.step-panel').forEach(p => p.classList.remove('active'));
+        document.querySelectorAll('.step-tab').forEach(t => t.classList.remove('active'));
+        document.getElementById('step' + n).classList.add('active');
+        btn.classList.add('active');
+    }
+
+    function openModal(n) { document.getElementById('modal' + n).classList.add('open'); document.body.style.overflow = 'hidden'; }
+    function closeModal(n) { document.getElementById('modal' + n).classList.remove('open'); document.body.style.overflow = ''; }
+    function outsideClose(e, n) { if (e.target === document.getElementById('modal' + n)) closeModal(n); }
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') [1,2,3].forEach(closeModal); });
+
+    const obs = new IntersectionObserver(entries => {
+        entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+    }, { threshold: 0.1, rootMargin: '0px 0px -40px 0px' });
+    document.querySelectorAll('.problem-card, .impact-card').forEach((el, i) => {
+        el.style.transitionDelay = (i * 0.08) + 's';
+        obs.observe(el);
+    });
+</script>
+</body>
+</html>
